@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-label="payment-recon-forensics hero banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="55%" stop-color="#111C33"/>
+      <stop offset="100%" stop-color="#0F263A"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="270" rx="18" fill="url(#bgGrad)"/>
+  <rect x="18" y="18" width="1164" height="234" rx="14" fill="none" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="56" y="88" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="url(#titleGrad)">payment-recon-forensics</text>
+  <text x="56" y="128" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" fill="#CBD5E1">Deterministic Multi-Rail Banking Ledger Forensics for Net-Zero SQL Discrepancies</text>
+  <rect x="56" y="158" width="320" height="66" rx="10" fill="#172540" stroke="#334155"/>
+  <text x="74" y="184" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#94A3B8">EOD AGGREGATE SQL BLIND SPOT</text>
+  <text x="74" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#FB7185">42/60 faults (70.0%) at $0.00 diff</text>
+  <rect x="396" y="158" width="330" height="66" rx="10" fill="#172540" stroke="#334155"/>
+  <text x="414" y="184" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#94A3B8">LEG-LEVEL FORENSICS RECALL</text>
+  <text x="414" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#34D399">58/60 caught (96.7%, 0 FP)</text>
+  <rect x="746" y="158" width="398" height="66" rx="10" fill="#172540" stroke="#334155"/>
+  <text x="764" y="184" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#94A3B8">RESOLUTION-FLOOR REALITY CHECK</text>
+  <text x="764" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#FBBF24">4/5 prevalence tiers fail auto-block</text>
+</svg>
