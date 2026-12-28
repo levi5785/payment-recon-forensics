@@ -1,0 +1,111 @@
+{
+  "metrics": {
+    "tests_total": 72,
+    "coverage_line_pct": 98.3,
+    "total_payments": 1200,
+    "injected_faults": 60,
+    "clean_payments": 1140,
+    "baseline_flagged_buckets": 2,
+    "net_zero_masked_faults": 42,
+    "net_zero_escape_pct": 70.0,
+    "forensics_detected_faults": 58,
+    "forensics_missed_faults": 2,
+    "forensics_false_positives": 0,
+    "forensics_recall_pct": 96.7,
+    "forensics_exact_attribution_pct": 100.0,
+    "strict_1c_false_positives": 10,
+    "resolution_floor_pct": 0.088,
+    "rule_of_three_upper_fpr_pct": 0.263,
+    "unsupported_prevalence_tiers": 4,
+    "ppv_at_0_10_pct_prevalence": 26.9,
+    "required_clean_samples_at_0_10_pct": 58907,
+    "tight_5m_false_positives": 14,
+    "loose_45m_cross_cutoff_caught": 0
+  },
+  "anchors": {
+    "tests_total": [
+      "{} tests"
+    ],
+    "coverage_line_pct": [
+      "{}% line coverage"
+    ],
+    "total_payments": [
+      "{:,} payments",
+      "{} payments"
+    ],
+    "injected_faults": [
+      "{} injected faults",
+      "of {} faults"
+    ],
+    "clean_payments": [
+      "{:,} clean payments",
+      "{} clean payments"
+    ],
+    "baseline_flagged_buckets": [
+      "flags only {} buckets",
+      "{} buckets"
+    ],
+    "net_zero_masked_faults": [
+      "{} of 60",
+      "{}/60"
+    ],
+    "net_zero_escape_pct": [
+      "{}% invisible",
+      "({}%)"
+    ],
+    "forensics_detected_faults": [
+      "{} of 60 faults",
+      "{}/60"
+    ],
+    "forensics_missed_faults": [
+      "misses {} sub-threshold",
+      "{} false negatives"
+    ],
+    "forensics_false_positives": [
+      "{} false positives"
+    ],
+    "forensics_recall_pct": [
+      "{}% recall"
+    ],
+    "forensics_exact_attribution_pct": [
+      "{}% exact"
+    ],
+    "strict_1c_false_positives": [
+      "adds {} false positives",
+      "{} false positives on benign"
+    ],
+    "resolution_floor_pct": [
+      "{}% resolution floor"
+    ],
+    "rule_of_three_upper_fpr_pct": [
+      "{}% upper FPR"
+    ],
+    "unsupported_prevalence_tiers": [
+      "{} of 5 prevalence tiers",
+      "{}/5 prevalence tiers"
+    ],
+    "ppv_at_0_10_pct_prevalence": [
+      "drops to {}%",
+      "{}% worst-case precision"
+    ],
+    "required_clean_samples_at_0_10_pct": [
+      "{:,} clean transactions"
+    ],
+    "tight_5m_false_positives": [
+      "{} false positives on slow NEFT"
+    ],
+    "loose_45m_cross_cutoff_caught": [
+      "{}/12 cross-cutoff"
+    ]
+  },
+  "checked_documents": [
+    "README.md",
+    "CHANGELOG.md",
+    "docs/adr/ADR-001-sqlite-core-over-live-rdbms.md",
+    "docs/adr/ADR-002-deterministic-six-class-fault-taxonomy.md",
+    "docs/adr/ADR-003-resolution-floor-and-prevalence-pricing.md",
+    "docs/adr/ADR-004-sql-dialect-wire-adapter-contract.md",
+    "docs/adr/ADR-005-measurement-boundary-and-unobserved-legs.md"
+  ],
+  "note": "Every value is produced by running the test suite and deterministic experiments."
+}
