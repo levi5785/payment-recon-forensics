@@ -1,0 +1,43 @@
+{
+  "experiment": "exp4_cutoff_window_sensitivity",
+  "default_grace_minutes": 15,
+  "tight_5m_false_positives": 14,
+  "loose_45m_cross_cutoff_caught": 0,
+  "sweep": [
+    {
+      "cutoff_grace_minutes": 5,
+      "cross_cutoff_caught": 12,
+      "cross_cutoff_total": 12,
+      "false_positives": 14,
+      "false_negatives": 2
+    },
+    {
+      "cutoff_grace_minutes": 10,
+      "cross_cutoff_caught": 12,
+      "cross_cutoff_total": 12,
+      "false_positives": 5,
+      "false_negatives": 2
+    },
+    {
+      "cutoff_grace_minutes": 15,
+      "cross_cutoff_caught": 12,
+      "cross_cutoff_total": 12,
+      "false_positives": 0,
+      "false_negatives": 2
+    },
+    {
+      "cutoff_grace_minutes": 25,
+      "cross_cutoff_caught": 10,
+      "cross_cutoff_total": 12,
+      "false_positives": 0,
+      "false_negatives": 4
+    },
+    {
+      "cutoff_grace_minutes": 45,
+      "cross_cutoff_caught": 0,
+      "cross_cutoff_total": 12,
+      "false_positives": 0,
+      "false_negatives": 14
+    }
+  ]
+}

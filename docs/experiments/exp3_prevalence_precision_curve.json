@@ -1,0 +1,49 @@
+{
+  "experiment": "exp3_prevalence_precision_curve",
+  "clean_sample_size": 1140,
+  "observed_false_positives": 0,
+  "resolution_floor_pct": 0.088,
+  "rule_of_three_upper_fpr_pct": 0.263,
+  "auto_block_min_precision_pct": 95.0,
+  "unsupported_prevalence_tiers": 4,
+  "total_prevalence_tiers": 5,
+  "ppv_at_0_10_pct_prevalence": 26.9,
+  "required_clean_samples_at_0_10_pct": 58907,
+  "curve": [
+    {
+      "prevalence_pct": 0.05,
+      "ppv_at_resolution_floor_pct": 35.5,
+      "ppv_at_upper_bound_pct": 15.5,
+      "auto_block_supported": false,
+      "required_clean_samples": 117873
+    },
+    {
+      "prevalence_pct": 0.1,
+      "ppv_at_resolution_floor_pct": 52.5,
+      "ppv_at_upper_bound_pct": 26.9,
+      "auto_block_supported": false,
+      "required_clean_samples": 58907
+    },
+    {
+      "prevalence_pct": 0.5,
+      "ppv_at_resolution_floor_pct": 84.7,
+      "ppv_at_upper_bound_pct": 64.9,
+      "auto_block_supported": false,
+      "required_clean_samples": 11735
+    },
+    {
+      "prevalence_pct": 1.0,
+      "ppv_at_resolution_floor_pct": 91.8,
+      "ppv_at_upper_bound_pct": 78.8,
+      "auto_block_supported": false,
+      "required_clean_samples": 5838
+    },
+    {
+      "prevalence_pct": 5.0,
+      "ppv_at_resolution_floor_pct": 98.3,
+      "ppv_at_upper_bound_pct": 95.1,
+      "auto_block_supported": true,
+      "required_clean_samples": 1121
+    }
+  ]
+}

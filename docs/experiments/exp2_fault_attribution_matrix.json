@@ -1,0 +1,58 @@
+{
+  "experiment": "exp2_fault_attribution_matrix",
+  "default_fee_alert_cents": 2,
+  "exact_class_matches": 58,
+  "detected_faults": 58,
+  "classes": [
+    {
+      "fault_class": "offsetting_reversal_pair",
+      "ground_truth": 12,
+      "predicted": 12,
+      "net_zero_masked": 12,
+      "missed": 0
+    },
+    {
+      "fault_class": "cross_cutoff_leg_split",
+      "ground_truth": 12,
+      "predicted": 12,
+      "net_zero_masked": 12,
+      "missed": 0
+    },
+    {
+      "fault_class": "duplicate_retry_netting",
+      "ground_truth": 10,
+      "predicted": 10,
+      "net_zero_masked": 10,
+      "missed": 0
+    },
+    {
+      "fault_class": "fee_rounding_drift",
+      "ground_truth": 10,
+      "predicted": 8,
+      "net_zero_masked": 0,
+      "missed": 2
+    },
+    {
+      "fault_class": "orphan_gateway_leg",
+      "ground_truth": 8,
+      "predicted": 8,
+      "net_zero_masked": 0,
+      "missed": 0
+    },
+    {
+      "fault_class": "silent_beneficiary_swap",
+      "ground_truth": 8,
+      "predicted": 8,
+      "net_zero_masked": 8,
+      "missed": 0
+    }
+  ],
+  "fee_threshold_tradeoff": {
+    "policy_2c_detected": 58,
+    "policy_2c_missed": 2,
+    "policy_2c_false_positives": 0,
+    "strict_1c_detected": 60,
+    "strict_1c_missed": 0,
+    "strict_1c_false_positives": 10
+  }
+}

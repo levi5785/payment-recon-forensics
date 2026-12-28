@@ -1,0 +1,18 @@
+{
+  "experiment": "exp1_aggregate_blind_spot",
+  "fixture": "payment_batch_seed42.json",
+  "total_payments": 1200,
+  "total_volume_dollars": 328227.81,
+  "injected_faults": 60,
+  "clean_payments": 1140,
+  "baseline_flagged_buckets": 2,
+  "baseline_total_buckets": 8,
+  "baseline_abs_diff_dollars": 3245.4,
+  "net_zero_masked_faults": 42,
+  "net_zero_escape_pct": 70.0,
+  "forensics_detected_faults": 58,
+  "forensics_missed_faults": 2,
+  "forensics_false_positives": 0,
+  "forensics_recall_pct": 96.7,
+  "forensics_exact_attribution_pct": 100.0
+}
