@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "payment-recon-forensics"
+version = "1.0.0"
+description = "Deterministic multi-rail payment reconciliation forensics engine for net-zero ledger faults."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Lesley Cherian", email = "lesleycherianoffice@gmail.com" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+evidence = ["matplotlib>=3.7", "Pillow>=10.0"]
+dev = ["PyYAML>=6.0"]
+
+[project.scripts]
+recon-forensics = "payment_recon_forensics.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/render_evidence.py" = ["E501"]

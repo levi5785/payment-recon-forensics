@@ -1,0 +1,20 @@
+{
+  "policy_version": "1.0.0",
+  "aggregate_tolerance_cents": 100,
+  "fee_rounding_alert_cents": 2,
+  "cutoff_grace_minutes": 15,
+  "cutoff_hour_utc": 17,
+  "rail_settlement_windows_minutes": {
+    "IMPS": 2,
+    "RTGS": 5,
+    "NEFT": 15,
+    "WIRE": 12
+  },
+  "ignore_terminal_statuses": [
+    "DUPLICATE_IGNORED",
+    "HEARTBEAT_ACK"
+  ],
+  "auto_block_min_precision": 0.95,
+  "confidence_level": 0.95,
+  "prevalence_grid": [0.0005, 0.001, 0.005, 0.01, 0.05]
+}
