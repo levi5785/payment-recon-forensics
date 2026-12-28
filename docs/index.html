@@ -3,216 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>payment-recon-forensics :: Interactive Audit Explorer</title>
+<title>payment-recon-forensics :: Technical Case Study Explorer</title>
 <style>
   :root {
-    --bg: #0b1220;
-    --surface: rgba(23, 37, 64, 0.72);
-    --border: rgba(148, 163, 184, 0.22);
-    --text: #e2e8f0;
+    --bg: #090d1a;
+    --bg-card: rgba(18, 25, 45, 0.78);
+    --border: rgba(244, 114, 182, 0.22);
+    --text: #f1f5f9;
     --muted: #94a3b8;
-    --accent: #38bdf8;
-    --good: #34d399;
-    --warn: #fbbf24;
-    --bad: #fb7185;
+    --pink: #f43f8e;
+    --pink-soft: #f9a8d4;
+    --rose-glow: rgba(244, 63, 142, 0.34);
+    --nav-bg: linear-gradient(90deg, #fce7f3 0%, #fbcfe8 55%, #f9a8d4 100%);
+    --nav-text: #1e1b2e;
   }
   [data-theme="light"] {
-    --bg: #f1f5f9;
-    --surface: rgba(255, 255, 255, 0.88);
-    --border: rgba(15, 23, 42, 0.12);
+    --bg: #fdf2f8;
+    --bg-card: rgba(255, 255, 255, 0.92);
+    --border: rgba(219, 39, 119, 0.2);
     --text: #0f172a;
     --muted: #475569;
-    --accent: #0284c7;
-    --good: #059669;
-    --warn: #d97706;
-    --bad: #e11d48;
+    --pink: #db2777;
+    --pink-soft: #be185d;
+    --rose-glow: rgba(219, 39, 119, 0.18);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at 12% 10%, rgba(56,189,248,0.16), transparent 36%),
-                radial-gradient(circle at 88% 12%, rgba(129,140,248,0.16), transparent 34%),
-                var(--bg);
+    background:
+      radial-gradient(circle at 82% 14%, var(--rose-glow), transparent 34%),
+      radial-gradient(circle at 14% 48%, rgba(168, 85, 247, 0.16), transparent 38%),
+      var(--bg);
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
-  header {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 20px 72px; }
+  /* Floating blush pill navbar inspired by editorial neon-noir layout */
+  .pill-nav {
+    max-width: 820px; margin: 0 auto 38px;
+    background: var(--nav-bg); color: var(--nav-text);
+    border-radius: 999px; padding: 8px 14px 8px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    box-shadow: 0 10px 34px rgba(244, 63, 142, 0.28);
+    flex-wrap: wrap;
   }
-  h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
-  .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.96rem; }
-  .btn {
-    background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 600;
+  .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 0.92rem; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 16px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; }
+  .nav-links a { color: var(--nav-text); text-decoration: none; opacity: 0.85; }
+  .nav-links a:hover { opacity: 1; text-decoration: underline; }
+  .nav-cta {
+    background: linear-gradient(90deg, #ec4899, #f43f5e); color: #fff;
+    border: none; border-radius: 999px; padding: 7px 16px; font-size: 0.8rem;
+    font-weight: 700; text-decoration: none; cursor: pointer;
   }
+  /* Split Hero */
+  .hero {
+    display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 32px;
+    align-items: center; margin-bottom: 34px;
+  }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+  .eyebrow {
+    font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--pink-soft); font-weight: 700;
+  }
+  h1 { margin: 8px 0 8px; font-size: 2.35rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .cursor-sub { color: var(--pink-soft); font-size: 1.18rem; font-weight: 700; margin: 0 0 14px; }
+  .hero-desc { color: var(--muted); font-size: 0.96rem; margin: 0 0 22px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-primary {
+    background: linear-gradient(90deg, #ec4899, #f43f5e); color: #fff;
+    padding: 10px 20px; border-radius: 999px; text-decoration: none;
+    font-weight: 700; font-size: 0.88rem; box-shadow: 0 6px 24px rgba(244, 63, 142, 0.42);
+  }
+  .btn-ghost {
+    background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
+  }
+  .emblem-box {
+    display: flex; justify-content: center; align-items: center;
+    filter: drop-shadow(0 0 28px rgba(244, 63, 142, 0.42));
+  }
+  /* Gradient Tech Ribbon */
+  .ribbon {
+    background: linear-gradient(90deg, rgba(76, 29, 149, 0.65), rgba(190, 24, 93, 0.78), rgba(157, 23, 77, 0.68));
+    border-top: 1px solid rgba(249, 168, 212, 0.25);
+    border-bottom: 1px solid rgba(249, 168, 212, 0.25);
+    padding: 13px 20px; margin: 0 -20px 38px;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 28px;
+  }
+  .rib-item { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.86rem; color: #fdf2f8; }
+  .rib-dot { width: 8px; height: 8px; border-radius: 50%; background: #f9a8d4; box-shadow: 0 0 10px #f9a8d4; }
+  /* KPI Bento */
+  .section-head { text-align: center; margin: 0 0 22px; }
+  .section-head h2 { margin: 0; font-size: 1.55rem; color: var(--pink-soft); }
+  .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
   .bento {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px; margin-bottom: 24px;
+    gap: 16px; margin-bottom: 34px;
   }
   .card {
-    background: var(--surface); border: 1px solid var(--border);
-    backdrop-filter: blur(12px); border-radius: 16px; padding: 18px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); border-radius: 16px; padding: 20px;
   }
-  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .kpi-val { font-size: 1.85rem; font-weight: 800; margin: 6px 0 2px; }
-  .kpi-sub { font-size: 0.85rem; color: var(--muted); }
-  .bad { color: var(--bad); }
-  .good { color: var(--good); }
-  .warn { color: var(--warn); }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-  .pill {
-    background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.84rem;
+  .kpi-l { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .kpi-v { font-size: 1.75rem; font-weight: 800; margin: 6px 0 2px; }
+  .kpi-s { font-size: 0.84rem; color: var(--muted); }
+  /* Explorer Table */
+  .search-bar {
+    background: rgba(9, 13, 26, 0.65); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 14px; border-radius: 999px; min-width: 280px; margin-bottom: 16px;
   }
-  .pill.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
-  input[type="search"] {
-    background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    padding: 7px 12px; border-radius: 10px; min-width: 240px; margin-left: auto;
+  [data-theme="light"] .search-bar { background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
+  th { color: var(--pink-soft); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  /* ADR Cards */
+  .adr-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px; margin-top: 26px;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
-  .tag {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  .adr-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px;
   }
-  .tag-nz { background: rgba(251,113,133,0.18); color: var(--bad); }
-  .tag-vis { background: rgba(52,211,153,0.18); color: var(--good); }
-  .tag-miss { background: rgba(251,191,36,0.2); color: var(--warn); }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 20px; }
-  h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  .adr-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--pink-soft); }
+  .adr-card h4 { margin: 8px 0 6px; font-size: 0.98rem; }
+  .adr-card p { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+  .adr-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: rgba(244, 63, 142, 0.16); color: var(--pink-soft); font-size: 0.74rem; font-weight: 700;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <nav class="pill-nav">
+    <span class="brand">LESLEY CHERIAN</span>
+    <div class="nav-links">
+      <a href="https://levi5785.github.io/">PORTFOLIO</a>
+      <a href="#kpis">METRICS</a>
+      <a href="#explorer">EXPLORER</a>
+      <a href="#adrs">DECISIONS</a>
+    </div>
+    <a class="nav-cta" href="https://github.com/levi5785/payment-recon-forensics">GitHub Repo</a>
+  </nav>
+
+  <section class="hero">
     <div>
+      <div class="eyebrow">TECHNICAL CASE STUDY // levi5785</div>
       <h1>payment-recon-forensics</h1>
-      <p class="subtitle">Offline SQLite + Python multi-rail ledger forensics explorer (zero-CDN build from committed receipts)</p>
+      <p class="cursor-sub">Multi-Rail Banking Ledger Forensics for Net-Zero SQL Discrepancies|</p>
+      <p class="hero-desc">An end-of-day SQL balance check sees net credits equal net debits, so it structurally cannot detect paired net-zero ledger faults across banking rails.</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="#explorer">Inspect Audited Findings</a>
+        <a class="btn-ghost" href="https://levi5785.github.io/">Back to Hub</a>
+        <button class="btn-ghost" id="themeBtn" type="button">Light / Dark</button>
+      </div>
     </div>
-    <button class="btn" id="themeBtn" type="button">Toggle Light / Dark</button>
-  </header>
-
-  <section class="bento">
-    <div class="card">
-      <div class="kpi-label">EOD SQL Net-Zero Blind Spot</div>
-      <div class="kpi-val bad">70.0%</div>
-      <div class="kpi-sub">42 of 60 faults cancel to $0.00</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Leg-Level Forensics Recall</div>
-      <div class="kpi-val good">96.7%</div>
-      <div class="kpi-sub">58/60 caught, 0 FP on 1,140 clean</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Auto-Block Prevalence Gate</div>
-      <div class="kpi-val warn">4/5 fail</div>
-      <div class="kpi-sub">26.9% worst-case PPV at 0.10% prevalence</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Verified Engineering Suite</div>
-      <div class="kpi-val">72 tests</div>
-      <div class="kpi-sub">98.3% line coverage, zero network</div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Interactive Fault Explorer (All 60 Injected Payment Faults)</h2>
-    <div class="controls" id="filterBar">
-      <button class="pill active" data-filter="all" type="button">All (60)</button>
-      <button class="pill" data-filter="net_zero" type="button">Net-Zero Masked (42)</button>
-      <button class="pill" data-filter="offsetting_reversal_pair" type="button">Offsetting Reversal</button>
-      <button class="pill" data-filter="cross_cutoff_leg_split" type="button">Cross-Cutoff Split</button>
-      <button class="pill" data-filter="duplicate_retry_netting" type="button">Duplicate Netting</button>
-      <button class="pill" data-filter="silent_beneficiary_swap" type="button">Beneficiary Swap</button>
-      <button class="pill" data-filter="fee_rounding_drift" type="button">Fee Drift</button>
-      <button class="pill" data-filter="orphan_gateway_leg" type="button">Orphan Leg</button>
-      <input id="searchBox" type="search" placeholder="Search payment_id, rail, currency...">
-    </div>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr><th>Payment ID</th><th>Rail</th><th>Curr</th><th>Amount</th><th>Predicted</th><th>EOD SQL</th><th>Mechanism</th></tr>
-        </thead>
-        <tbody id="findingsBody"></tbody>
-      </table>
+    <div class="emblem-box">
+      <svg width="260" height="240" viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Luminous fintech fan emblem">
+        <defs>
+          <radialGradient id="fanGlow" cx="50%" cy="62%" r="55%">
+            <stop offset="0%" stop-color="#f43f8e" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="#ec4899" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#090d1a" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="blade" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fbcfe8"/>
+            <stop offset="55%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#be185d"/>
+          </linearGradient>
+        </defs>
+        <circle cx="130" cy="135" r="102" fill="url(#fanGlow)"/>
+        <path d="M130 170 L30 98 A120 120 0 0 1 230 98 Z" fill="url(#blade)" opacity="0.92"/>
+        <path d="M130 170 L54 84 M130 170 L84 68 M130 170 L114 58 M130 170 L146 58 M130 170 L176 68 M130 170 L206 84" stroke="#090d1a" stroke-width="2" opacity="0.42"/>
+        <circle cx="130" cy="170" r="24" fill="#1e1b2e" stroke="#f9a8d4" stroke-width="2.5"/>
+        <circle cx="130" cy="170" r="9" fill="#f43f8e"/>
+        <text x="130" y="218" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" fill="#f9a8d4">72 TESTS // 98.3% COV</text>
+      </svg>
     </div>
   </section>
 
-  <div class="grid-2">
-    <section class="card">
-      <h2>Prevalence &amp; Resolution-Floor Posture</h2>
-      <table>
-        <thead><tr><th>Prevalence</th><th>Upper-FPR PPV</th><th>Auto-Block</th><th>Clean N Needed</th></tr></thead>
-        <tbody id="prevBody"></tbody>
-      </table>
-    </section>
-    <section class="card">
-      <h2>Cutoff Grace Window Sensitivity</h2>
-      <table>
-        <thead><tr><th>Grace Window</th><th>Cross-Cutoff Caught</th><th>False Positives</th><th>False Negatives</th></tr></thead>
-        <tbody id="cutoffBody"></tbody>
-      </table>
-    </section>
+  <div class="ribbon"><span class="rib-item"><span class="rib-dot"></span>Python 3.11+</span><span class="rib-item"><span class="rib-dot"></span>ANSI SQL / SQLite</span><span class="rib-item"><span class="rib-dot"></span>Oracle & SQL Server Adapter</span><span class="rib-item"><span class="rib-dot"></span>NEFT / RTGS / IMPS / WIRE</span><span class="rib-item"><span class="rib-dot"></span>Resolution-Floor Math</span></div>
+
+  <div class="section-head" id="kpis">
+    <h2>Verified Measurements</h2>
+    <p>Every figure below is machine-checked offline against committed experiment receipts.</p>
   </div>
+  <section class="bento">
+    <div class="card"><div class="kpi-l">EOD SQL BLIND SPOT</div><div class="kpi-v" style="color:#FB7185">70.0%</div><div class="kpi-s">42/60 faults at $0.00 diff</div></div>
+    <div class="card"><div class="kpi-l">FORENSICS RECALL</div><div class="kpi-v" style="color:#34D399">96.7%</div><div class="kpi-s">58/60 caught, 0 FP</div></div>
+    <div class="card"><div class="kpi-l">AUTO-BLOCK GATE</div><div class="kpi-v" style="color:#FBBF24">4/5 fail</div><div class="kpi-s">26.9% PPV @ 0.10% prev</div></div>
+    <div class="card"><div class="kpi-l">VERIFIED SUITE</div><div class="kpi-v" style="color:#f9a8d4">72 tests</div><div class="kpi-s">98.3% line coverage, zero network</div></div>
+  </section>
+
+  <section class="card" id="explorer">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <h3 style="margin:0;color:var(--pink-soft);">Interactive Audit Records</h3>
+      <input class="search-bar" id="q" type="search" placeholder="Filter by ID, class, or status...">
+    </div>
+    <div style="overflow-x:auto;"><table><thead><tr><th>payment id</th><th>rail</th><th>currency</th><th>amount</th><th>predicted</th><th>eod sql</th><th>reason</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <div class="section-head" id="adrs" style="margin-top:40px;">
+    <h2>Architecture Decisions</h2>
+    <p>Explicit trade-offs and measurement boundaries documented in docs/adr/.</p>
+  </div>
+  <section class="adr-grid"><div class="adr-card"><div class="adr-head"><span class="adr-id">ADR-001</span><span class="adr-year">2026</span></div><h4>SQLite 3 Core Over Live RDBMS</h4><p>Offline deterministic ANSI SQL execution</p><span class="adr-pill">Verified Decision</span></div><div class="adr-card"><div class="adr-head"><span class="adr-id">ADR-002</span><span class="adr-year">2026</span></div><h4>Six-Class Fault Taxonomy</h4><p>Deterministic pairing + DUPLICATE_IGNORED fix</p><span class="adr-pill">Verified Decision</span></div><div class="adr-card"><div class="adr-head"><span class="adr-id">ADR-003</span><span class="adr-year">2026</span></div><h4>Resolution-Floor Pricing</h4><p>1/N floor and 3/N Rule-of-Three auto-block gate</p><span class="adr-pill">Verified Decision</span></div><div class="adr-card"><div class="adr-head"><span class="adr-id">ADR-004</span><span class="adr-year">2026</span></div><h4>Dialect Wire Adapter</h4><p>Validation before optional oracledb/pyodbc import</p><span class="adr-pill">Verified Decision</span></div><div class="adr-card"><div class="adr-head"><span class="adr-id">ADR-005</span><span class="adr-year">2026</span></div><h4>Measurement Boundary</h4><p>Claims identical vs. live bank switch feeds</p><span class="adr-pill">Verified Decision</span></div></section>
 </div>
 
 <script>
-const DATA = {"metrics": {"tests_total": 72, "coverage_line_pct": 98.3, "total_payments": 1200, "injected_faults": 60, "clean_payments": 1140, "baseline_flagged_buckets": 2, "net_zero_masked_faults": 42, "net_zero_escape_pct": 70.0, "forensics_detected_faults": 58, "forensics_missed_faults": 2, "forensics_false_positives": 0, "forensics_recall_pct": 96.7, "forensics_exact_attribution_pct": 100.0, "strict_1c_false_positives": 10, "resolution_floor_pct": 0.088, "rule_of_three_upper_fpr_pct": 0.263, "unsupported_prevalence_tiers": 4, "ppv_at_0_10_pct_prevalence": 26.9, "required_clean_samples_at_0_10_pct": 58907, "tight_5m_false_positives": 14, "loose_45m_cross_cutoff_caught": 0}, "exp1": {"experiment": "exp1_aggregate_blind_spot", "fixture": "payment_batch_seed42.json", "total_payments": 1200, "total_volume_dollars": 328227.81, "injected_faults": 60, "clean_payments": 1140, "baseline_flagged_buckets": 2, "baseline_total_buckets": 8, "baseline_abs_diff_dollars": 3245.4, "net_zero_masked_faults": 42, "net_zero_escape_pct": 70.0, "forensics_detected_faults": 58, "forensics_missed_faults": 2, "forensics_false_positives": 0, "forensics_recall_pct": 96.7, "forensics_exact_attribution_pct": 100.0}, "exp2": {"experiment": "exp2_fault_attribution_matrix", "default_fee_alert_cents": 2, "exact_class_matches": 58, "detected_faults": 58, "classes": [{"fault_class": "offsetting_reversal_pair", "ground_truth": 12, "predicted": 12, "net_zero_masked": 12, "missed": 0}, {"fault_class": "cross_cutoff_leg_split", "ground_truth": 12, "predicted": 12, "net_zero_masked": 12, "missed": 0}, {"fault_class": "duplicate_retry_netting", "ground_truth": 10, "predicted": 10, "net_zero_masked": 10, "missed": 0}, {"fault_class": "fee_rounding_drift", "ground_truth": 10, "predicted": 8, "net_zero_masked": 0, "missed": 2}, {"fault_class": "orphan_gateway_leg", "ground_truth": 8, "predicted": 8, "net_zero_masked": 0, "missed": 0}, {"fault_class": "silent_beneficiary_swap", "ground_truth": 8, "predicted": 8, "net_zero_masked": 8, "missed": 0}], "fee_threshold_tradeoff": {"policy_2c_detected": 58, "policy_2c_missed": 2, "policy_2c_false_positives": 0, "strict_1c_detected": 60, "strict_1c_missed": 0, "strict_1c_false_positives": 10}}, "exp3": {"experiment": "exp3_prevalence_precision_curve", "clean_sample_size": 1140, "observed_false_positives": 0, "resolution_floor_pct": 0.088, "rule_of_three_upper_fpr_pct": 0.263, "auto_block_min_precision_pct": 95.0, "unsupported_prevalence_tiers": 4, "total_prevalence_tiers": 5, "ppv_at_0_10_pct_prevalence": 26.9, "required_clean_samples_at_0_10_pct": 58907, "curve": [{"prevalence_pct": 0.05, "ppv_at_resolution_floor_pct": 35.5, "ppv_at_upper_bound_pct": 15.5, "auto_block_supported": false, "required_clean_samples": 117873}, {"prevalence_pct": 0.1, "ppv_at_resolution_floor_pct": 52.5, "ppv_at_upper_bound_pct": 26.9, "auto_block_supported": false, "required_clean_samples": 58907}, {"prevalence_pct": 0.5, "ppv_at_resolution_floor_pct": 84.7, "ppv_at_upper_bound_pct": 64.9, "auto_block_supported": false, "required_clean_samples": 11735}, {"prevalence_pct": 1.0, "ppv_at_resolution_floor_pct": 91.8, "ppv_at_upper_bound_pct": 78.8, "auto_block_supported": false, "required_clean_samples": 5838}, {"prevalence_pct": 5.0, "ppv_at_resolution_floor_pct": 98.3, "ppv_at_upper_bound_pct": 95.1, "auto_block_supported": true, "required_clean_samples": 1121}]}, "exp4": {"experiment": "exp4_cutoff_window_sensitivity", "default_grace_minutes": 15, "tight_5m_false_positives": 14, "loose_45m_cross_cutoff_caught": 0, "sweep": [{"cutoff_grace_minutes": 5, "cross_cutoff_caught": 12, "cross_cutoff_total": 12, "false_positives": 14, "false_negatives": 2}, {"cutoff_grace_minutes": 10, "cross_cutoff_caught": 12, "cross_cutoff_total": 12, "false_positives": 5, "false_negatives": 2}, {"cutoff_grace_minutes": 15, "cross_cutoff_caught": 12, "cross_cutoff_total": 12, "false_positives": 0, "false_negatives": 2}, {"cutoff_grace_minutes": 25, "cross_cutoff_caught": 10, "cross_cutoff_total": 12, "false_positives": 0, "false_negatives": 4}, {"cutoff_grace_minutes": 45, "cross_cutoff_caught": 0, "cross_cutoff_total": 12, "false_positives": 0, "false_negatives": 14}]}, "findings": [{"payment_id": "PAY-42-00001", "customer_id": "CUST-1002", "rail": "NEFT", "currency": "AED", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$295.92", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00002 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00002", "customer_id": "CUST-1003", "rail": "NEFT", "currency": "AED", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$295.92", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00001 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00003", "customer_id": "CUST-1004", "rail": "RTGS", "currency": "INR", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$182.78", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00004 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00004", "customer_id": "CUST-1005", "rail": "RTGS", "currency": "INR", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$182.78", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00003 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00005", "customer_id": "CUST-1006", "rail": "IMPS", "currency": "AED", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$510.48", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00006 in AED/IMPS cancels to $0.00"}, {"payment_id": "PAY-42-00006", "customer_id": "CUST-1007", "rail": "IMPS", "currency": "AED", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$510.48", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00005 in AED/IMPS cancels to $0.00"}, {"payment_id": "PAY-42-00007", "customer_id": "CUST-1008", "rail": "WIRE", "currency": "USD", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$470.98", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00008 in USD/WIRE cancels to $0.00"}, {"payment_id": "PAY-42-00008", "customer_id": "CUST-1009", "rail": "WIRE", "currency": "USD", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$470.98", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00007 in USD/WIRE cancels to $0.00"}, {"payment_id": "PAY-42-00009", "customer_id": "CUST-1010", "rail": "NEFT", "currency": "AED", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$442.56", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00010 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00010", "customer_id": "CUST-1011", "rail": "NEFT", "currency": "AED", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$442.56", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00009 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00011", "customer_id": "CUST-1012", "rail": "RTGS", "currency": "INR", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$332.89", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00012 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00012", "customer_id": "CUST-1013", "rail": "RTGS", "currency": "INR", "predicted_fault": "offsetting_reversal_pair", "ground_truth_fault": "offsetting_reversal_pair", "amount": "$332.89", "net_zero_masked": true, "reason": "Offsetting reversal pair with PAY-42-00011 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00013", "customer_id": "CUST-1014", "rail": "NEFT", "currency": "AED", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$254.34", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 22.0m > grace 15m)"}, {"payment_id": "PAY-42-00014", "customer_id": "CUST-1015", "rail": "RTGS", "currency": "INR", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$834.82", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 24.0m > grace 15m)"}, {"payment_id": "PAY-42-00015", "customer_id": "CUST-1016", "rail": "IMPS", "currency": "INR", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$233.95", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 26.0m > grace 15m)"}, {"payment_id": "PAY-42-00016", "customer_id": "CUST-1017", "rail": "WIRE", "currency": "USD", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$673.02", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 28.0m > grace 15m)"}, {"payment_id": "PAY-42-00017", "customer_id": "CUST-1018", "rail": "NEFT", "currency": "INR", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$161.65", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 30.0m > grace 15m)"}, {"payment_id": "PAY-42-00018", "customer_id": "CUST-1019", "rail": "RTGS", "currency": "INR", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$159.05", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 32.0m > grace 15m)"}, {"payment_id": "PAY-42-00019", "customer_id": "CUST-1020", "rail": "IMPS", "currency": "AED", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$242.80", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 34.0m > grace 15m)"}, {"payment_id": "PAY-42-00020", "customer_id": "CUST-1021", "rail": "WIRE", "currency": "USD", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$406.57", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 36.0m > grace 15m)"}, {"payment_id": "PAY-42-00021", "customer_id": "CUST-1022", "rail": "NEFT", "currency": "INR", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$424.95", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 38.0m > grace 15m)"}, {"payment_id": "PAY-42-00022", "customer_id": "CUST-1023", "rail": "RTGS", "currency": "AED", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$782.37", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 40.0m > grace 15m)"}, {"payment_id": "PAY-42-00023", "customer_id": "CUST-1024", "rail": "IMPS", "currency": "INR", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$154.78", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 42.0m > grace 15m)"}, {"payment_id": "PAY-42-00024", "customer_id": "CUST-1025", "rail": "WIRE", "currency": "USD", "predicted_fault": "cross_cutoff_leg_split", "ground_truth_fault": "cross_cutoff_leg_split", "amount": "$855.63", "net_zero_masked": true, "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 44.0m > grace 15m)"}, {"payment_id": "PAY-42-00025", "customer_id": "CUST-1026", "rail": "RTGS", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$330.31", "net_zero_masked": true, "reason": "Duplicate retry debit netted by unposted leg PAY-42-00026"}, {"payment_id": "PAY-42-00026", "customer_id": "CUST-1027", "rail": "RTGS", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$330.31", "net_zero_masked": true, "reason": "Unposted core leg netted by duplicate retry PAY-42-00025"}, {"payment_id": "PAY-42-00027", "customer_id": "CUST-1028", "rail": "IMPS", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$669.25", "net_zero_masked": true, "reason": "Duplicate retry debit netted by unposted leg PAY-42-00028"}, {"payment_id": "PAY-42-00028", "customer_id": "CUST-1029", "rail": "IMPS", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$669.25", "net_zero_masked": true, "reason": "Unposted core leg netted by duplicate retry PAY-42-00027"}, {"payment_id": "PAY-42-00029", "customer_id": "CUST-1030", "rail": "WIRE", "currency": "USD", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$625.90", "net_zero_masked": true, "reason": "Duplicate retry debit netted by unposted leg PAY-42-00030"}, {"payment_id": "PAY-42-00030", "customer_id": "CUST-1031", "rail": "WIRE", "currency": "USD", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$625.90", "net_zero_masked": true, "reason": "Unposted core leg netted by duplicate retry PAY-42-00029"}, {"payment_id": "PAY-42-00031", "customer_id": "CUST-1032", "rail": "NEFT", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$659.62", "net_zero_masked": true, "reason": "Duplicate retry debit netted by unposted leg PAY-42-00032"}, {"payment_id": "PAY-42-00032", "customer_id": "CUST-1033", "rail": "NEFT", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$659.62", "net_zero_masked": true, "reason": "Unposted core leg netted by duplicate retry PAY-42-00031"}, {"payment_id": "PAY-42-00033", "customer_id": "CUST-1034", "rail": "RTGS", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$557.13", "net_zero_masked": true, "reason": "Duplicate retry debit netted by unposted leg PAY-42-00034"}, {"payment_id": "PAY-42-00034", "customer_id": "CUST-1035", "rail": "RTGS", "currency": "AED", "predicted_fault": "duplicate_retry_netting", "ground_truth_fault": "duplicate_retry_netting", "amount": "$557.13", "net_zero_masked": true, "reason": "Unposted core leg netted by duplicate retry PAY-42-00033"}, {"payment_id": "PAY-42-00035", "customer_id": "CUST-1036", "rail": "WIRE", "currency": "USD", "predicted_fault": "clean", "ground_truth_fault": "fee_rounding_drift", "amount": "$374.93", "net_zero_masked": false, "reason": "All three payment layers match within policy bounds"}, {"payment_id": "PAY-42-00036", "customer_id": "CUST-1037", "rail": "NEFT", "currency": "AED", "predicted_fault": "clean", "ground_truth_fault": "fee_rounding_drift", "amount": "$244.46", "net_zero_masked": false, "reason": "All three payment layers match within policy bounds"}, {"payment_id": "PAY-42-00037", "customer_id": "CUST-1038", "rail": "WIRE", "currency": "USD", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$394.39", "net_zero_masked": false, "reason": "Fee diff +4c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00038", "customer_id": "CUST-1039", "rail": "NEFT", "currency": "AED", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$486.18", "net_zero_masked": false, "reason": "Fee diff +2c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00039", "customer_id": "CUST-1040", "rail": "WIRE", "currency": "USD", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$282.31", "net_zero_masked": false, "reason": "Fee diff +3c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00040", "customer_id": "CUST-1041", "rail": "NEFT", "currency": "AED", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$104.25", "net_zero_masked": false, "reason": "Fee diff +4c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00041", "customer_id": "CUST-1042", "rail": "WIRE", "currency": "USD", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$597.29", "net_zero_masked": false, "reason": "Fee diff +2c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00042", "customer_id": "CUST-1043", "rail": "NEFT", "currency": "AED", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$204.63", "net_zero_masked": false, "reason": "Fee diff +3c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00043", "customer_id": "CUST-1044", "rail": "WIRE", "currency": "USD", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$557.53", "net_zero_masked": false, "reason": "Fee diff +4c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00044", "customer_id": "CUST-1045", "rail": "NEFT", "currency": "AED", "predicted_fault": "fee_rounding_drift", "ground_truth_fault": "fee_rounding_drift", "amount": "$376.96", "net_zero_masked": false, "reason": "Fee diff +2c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00045", "customer_id": "CUST-1046", "rail": "RTGS", "currency": "INR", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$472.98", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00046", "customer_id": "CUST-1047", "rail": "RTGS", "currency": "INR", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$432.10", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00047", "customer_id": "CUST-1048", "rail": "RTGS", "currency": "INR", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$351.89", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00048", "customer_id": "CUST-1049", "rail": "RTGS", "currency": "INR", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$391.10", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00049", "customer_id": "CUST-1050", "rail": "WIRE", "currency": "USD", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$470.59", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00050", "customer_id": "CUST-1051", "rail": "WIRE", "currency": "USD", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$316.98", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00051", "customer_id": "CUST-1052", "rail": "WIRE", "currency": "USD", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$310.78", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00052", "customer_id": "CUST-1053", "rail": "WIRE", "currency": "USD", "predicted_fault": "orphan_gateway_leg", "ground_truth_fault": "orphan_gateway_leg", "amount": "$498.98", "net_zero_masked": false, "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00053", "customer_id": "CUST-1054", "rail": "NEFT", "currency": "AED", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$363.38", "net_zero_masked": true, "reason": "Core beneficiary 95339e8e differs from authorized 2e9f0775"}, {"payment_id": "PAY-42-00054", "customer_id": "CUST-1055", "rail": "RTGS", "currency": "AED", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$535.26", "net_zero_masked": true, "reason": "Core beneficiary faee4aa8 differs from authorized 89725093"}, {"payment_id": "PAY-42-00055", "customer_id": "CUST-1056", "rail": "IMPS", "currency": "AED", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$855.41", "net_zero_masked": true, "reason": "Core beneficiary d7cc8a51 differs from authorized b0642dba"}, {"payment_id": "PAY-42-00056", "customer_id": "CUST-1057", "rail": "WIRE", "currency": "USD", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$525.41", "net_zero_masked": true, "reason": "Core beneficiary 20310cb4 differs from authorized d6162ecb"}, {"payment_id": "PAY-42-00057", "customer_id": "CUST-1058", "rail": "NEFT", "currency": "AED", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$695.65", "net_zero_masked": true, "reason": "Core beneficiary cb50588e differs from authorized 8565138f"}, {"payment_id": "PAY-42-00058", "customer_id": "CUST-1059", "rail": "RTGS", "currency": "AED", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$473.35", "net_zero_masked": true, "reason": "Core beneficiary 7c1932a8 differs from authorized 8ee0b970"}, {"payment_id": "PAY-42-00059", "customer_id": "CUST-1060", "rail": "IMPS", "currency": "AED", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$828.95", "net_zero_masked": true, "reason": "Core beneficiary 71296cbe differs from authorized 91abfb4a"}, {"payment_id": "PAY-42-00060", "customer_id": "CUST-1061", "rail": "WIRE", "currency": "USD", "predicted_fault": "silent_beneficiary_swap", "ground_truth_fault": "silent_beneficiary_swap", "amount": "$328.47", "net_zero_masked": true, "reason": "Core beneficiary f841d897 differs from authorized 8957973f"}]};
-let activeFilter = "all";
-
-function renderFindings() {
-  const q = document.getElementById("searchBox").value.trim().toLowerCase();
-  const tbody = document.getElementById("findingsBody");
-  const rows = DATA.findings.filter(f => {
-    if (activeFilter === "net_zero" && !f.net_zero_masked) return false;
-    if (activeFilter !== "all" && activeFilter !== "net_zero" && f.ground_truth_fault !== activeFilter) return false;
-    if (!q) return true;
-    return (f.payment_id + " " + f.rail + " " + f.currency + " " + f.predicted_fault + " " + f.reason).toLowerCase().includes(q);
-  });
-  tbody.innerHTML = rows.map(f => {
-    const badge = f.predicted_fault === "clean"
-      ? '<span class="tag tag-miss">MISSED (1c)</span>'
-      : (f.net_zero_masked ? '<span class="tag tag-nz">BLIND ($0.00)</span>' : '<span class="tag tag-vis">VISIBLE</span>');
-    return `<tr><td><code>${f.payment_id}</code></td><td>${f.rail}</td><td>${f.currency}</td><td>${f.amount}</td><td><code>${f.predicted_fault}</code></td><td>${badge}</td><td>${f.reason}</td></tr>`;
-  }).join("");
+const DATA = {"metrics": {"tests_total": 72, "coverage_line_pct": 98.3, "total_payments": 1200, "injected_faults": 60, "clean_payments": 1140, "baseline_flagged_buckets": 2, "net_zero_masked_faults": 42, "net_zero_escape_pct": 70.0, "forensics_detected_faults": 58, "forensics_missed_faults": 2, "forensics_false_positives": 0, "forensics_recall_pct": 96.7, "forensics_exact_attribution_pct": 100.0, "strict_1c_false_positives": 10, "resolution_floor_pct": 0.088, "rule_of_three_upper_fpr_pct": 0.263, "unsupported_prevalence_tiers": 4, "ppv_at_0_10_pct_prevalence": 26.9, "required_clean_samples_at_0_10_pct": 58907, "tight_5m_false_positives": 14, "loose_45m_cross_cutoff_caught": 0}, "rows": [{"payment_id": "PAY-42-00001", "rail": "NEFT", "currency": "AED", "amount": "$295.92", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00002 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00002", "rail": "NEFT", "currency": "AED", "amount": "$295.92", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00001 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00003", "rail": "RTGS", "currency": "INR", "amount": "$182.78", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00004 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00004", "rail": "RTGS", "currency": "INR", "amount": "$182.78", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00003 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00005", "rail": "IMPS", "currency": "AED", "amount": "$510.48", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00006 in AED/IMPS cancels to $0.00"}, {"payment_id": "PAY-42-00006", "rail": "IMPS", "currency": "AED", "amount": "$510.48", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00005 in AED/IMPS cancels to $0.00"}, {"payment_id": "PAY-42-00007", "rail": "WIRE", "currency": "USD", "amount": "$470.98", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00008 in USD/WIRE cancels to $0.00"}, {"payment_id": "PAY-42-00008", "rail": "WIRE", "currency": "USD", "amount": "$470.98", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00007 in USD/WIRE cancels to $0.00"}, {"payment_id": "PAY-42-00009", "rail": "NEFT", "currency": "AED", "amount": "$442.56", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00010 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00010", "rail": "NEFT", "currency": "AED", "amount": "$442.56", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00009 in AED/NEFT cancels to $0.00"}, {"payment_id": "PAY-42-00011", "rail": "RTGS", "currency": "INR", "amount": "$332.89", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00012 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00012", "rail": "RTGS", "currency": "INR", "amount": "$332.89", "predicted": "offsetting_reversal_pair", "eod_sql": "BLIND ($0.00)", "reason": "Offsetting reversal pair with PAY-42-00011 in INR/RTGS cancels to $0.00"}, {"payment_id": "PAY-42-00013", "rail": "NEFT", "currency": "AED", "amount": "$254.34", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 22.0m > grace 15m)"}, {"payment_id": "PAY-42-00014", "rail": "RTGS", "currency": "INR", "amount": "$834.82", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 24.0m > grace 15m)"}, {"payment_id": "PAY-42-00015", "rail": "IMPS", "currency": "INR", "amount": "$233.95", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 26.0m > grace 15m)"}, {"payment_id": "PAY-42-00016", "rail": "WIRE", "currency": "USD", "amount": "$673.02", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 28.0m > grace 15m)"}, {"payment_id": "PAY-42-00017", "rail": "NEFT", "currency": "INR", "amount": "$161.65", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 30.0m > grace 15m)"}, {"payment_id": "PAY-42-00018", "rail": "RTGS", "currency": "INR", "amount": "$159.05", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 32.0m > grace 15m)"}, {"payment_id": "PAY-42-00019", "rail": "IMPS", "currency": "AED", "amount": "$242.80", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 34.0m > grace 15m)"}, {"payment_id": "PAY-42-00020", "rail": "WIRE", "currency": "USD", "amount": "$406.57", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 36.0m > grace 15m)"}, {"payment_id": "PAY-42-00021", "rail": "NEFT", "currency": "INR", "amount": "$424.95", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 38.0m > grace 15m)"}, {"payment_id": "PAY-42-00022", "rail": "RTGS", "currency": "AED", "amount": "$782.37", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 40.0m > grace 15m)"}, {"payment_id": "PAY-42-00023", "rail": "IMPS", "currency": "INR", "amount": "$154.78", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 42.0m > grace 15m)"}, {"payment_id": "PAY-42-00024", "rail": "WIRE", "currency": "USD", "amount": "$855.63", "predicted": "cross_cutoff_leg_split", "eod_sql": "BLIND ($0.00)", "reason": "Gateway date 2026-06-15 vs core date 2026-06-16 (lag 44.0m > grace 15m)"}, {"payment_id": "PAY-42-00025", "rail": "RTGS", "currency": "AED", "amount": "$330.31", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Duplicate retry debit netted by unposted leg PAY-42-00026"}, {"payment_id": "PAY-42-00026", "rail": "RTGS", "currency": "AED", "amount": "$330.31", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Unposted core leg netted by duplicate retry PAY-42-00025"}, {"payment_id": "PAY-42-00027", "rail": "IMPS", "currency": "AED", "amount": "$669.25", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Duplicate retry debit netted by unposted leg PAY-42-00028"}, {"payment_id": "PAY-42-00028", "rail": "IMPS", "currency": "AED", "amount": "$669.25", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Unposted core leg netted by duplicate retry PAY-42-00027"}, {"payment_id": "PAY-42-00029", "rail": "WIRE", "currency": "USD", "amount": "$625.90", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Duplicate retry debit netted by unposted leg PAY-42-00030"}, {"payment_id": "PAY-42-00030", "rail": "WIRE", "currency": "USD", "amount": "$625.90", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Unposted core leg netted by duplicate retry PAY-42-00029"}, {"payment_id": "PAY-42-00031", "rail": "NEFT", "currency": "AED", "amount": "$659.62", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Duplicate retry debit netted by unposted leg PAY-42-00032"}, {"payment_id": "PAY-42-00032", "rail": "NEFT", "currency": "AED", "amount": "$659.62", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Unposted core leg netted by duplicate retry PAY-42-00031"}, {"payment_id": "PAY-42-00033", "rail": "RTGS", "currency": "AED", "amount": "$557.13", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Duplicate retry debit netted by unposted leg PAY-42-00034"}, {"payment_id": "PAY-42-00034", "rail": "RTGS", "currency": "AED", "amount": "$557.13", "predicted": "duplicate_retry_netting", "eod_sql": "BLIND ($0.00)", "reason": "Unposted core leg netted by duplicate retry PAY-42-00033"}, {"payment_id": "PAY-42-00035", "rail": "WIRE", "currency": "USD", "amount": "$374.93", "predicted": "clean", "eod_sql": "VISIBLE", "reason": "All three payment layers match within policy bounds"}, {"payment_id": "PAY-42-00036", "rail": "NEFT", "currency": "AED", "amount": "$244.46", "predicted": "clean", "eod_sql": "VISIBLE", "reason": "All three payment layers match within policy bounds"}, {"payment_id": "PAY-42-00037", "rail": "WIRE", "currency": "USD", "amount": "$394.39", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +4c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00038", "rail": "NEFT", "currency": "AED", "amount": "$486.18", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +2c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00039", "rail": "WIRE", "currency": "USD", "amount": "$282.31", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +3c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00040", "rail": "NEFT", "currency": "AED", "amount": "$104.25", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +4c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00041", "rail": "WIRE", "currency": "USD", "amount": "$597.29", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +2c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00042", "rail": "NEFT", "currency": "AED", "amount": "$204.63", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +3c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00043", "rail": "WIRE", "currency": "USD", "amount": "$557.53", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +4c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00044", "rail": "NEFT", "currency": "AED", "amount": "$376.96", "predicted": "fee_rounding_drift", "eod_sql": "VISIBLE", "reason": "Fee diff +2c exceeds alert threshold 2c"}, {"payment_id": "PAY-42-00045", "rail": "RTGS", "currency": "INR", "amount": "$472.98", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00046", "rail": "RTGS", "currency": "INR", "amount": "$432.10", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00047", "rail": "RTGS", "currency": "INR", "amount": "$351.89", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00048", "rail": "RTGS", "currency": "INR", "amount": "$391.10", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00049", "rail": "WIRE", "currency": "USD", "amount": "$470.59", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00050", "rail": "WIRE", "currency": "USD", "amount": "$316.98", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00051", "rail": "WIRE", "currency": "USD", "amount": "$310.78", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00052", "rail": "WIRE", "currency": "USD", "amount": "$498.98", "predicted": "orphan_gateway_leg", "eod_sql": "VISIBLE", "reason": "Gateway settled leg has no matching core ledger posting"}, {"payment_id": "PAY-42-00053", "rail": "NEFT", "currency": "AED", "amount": "$363.38", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary 95339e8e differs from authorized 2e9f0775"}, {"payment_id": "PAY-42-00054", "rail": "RTGS", "currency": "AED", "amount": "$535.26", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary faee4aa8 differs from authorized 89725093"}, {"payment_id": "PAY-42-00055", "rail": "IMPS", "currency": "AED", "amount": "$855.41", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary d7cc8a51 differs from authorized b0642dba"}, {"payment_id": "PAY-42-00056", "rail": "WIRE", "currency": "USD", "amount": "$525.41", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary 20310cb4 differs from authorized d6162ecb"}, {"payment_id": "PAY-42-00057", "rail": "NEFT", "currency": "AED", "amount": "$695.65", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary cb50588e differs from authorized 8565138f"}, {"payment_id": "PAY-42-00058", "rail": "RTGS", "currency": "AED", "amount": "$473.35", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary 7c1932a8 differs from authorized 8ee0b970"}, {"payment_id": "PAY-42-00059", "rail": "IMPS", "currency": "AED", "amount": "$828.95", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary 71296cbe differs from authorized 91abfb4a"}, {"payment_id": "PAY-42-00060", "rail": "WIRE", "currency": "USD", "amount": "$328.47", "predicted": "silent_beneficiary_swap", "eod_sql": "BLIND ($0.00)", "reason": "Core beneficiary f841d897 differs from authorized 8957973f"}]};
+const COLS = ["payment_id", "rail", "currency", "amount", "predicted", "eod_sql", "reason"];
+function render() {
+  const s = document.getElementById("q").value.trim().toLowerCase();
+  const rows = DATA.rows.filter(r => !s || JSON.stringify(r).toLowerCase().includes(s));
+  document.getElementById("tb").innerHTML = rows.map(r => "<tr>" + COLS.map(c => `<td>${r[c]}</td>`).join("") + "</tr>").join("");
 }
-
-document.getElementById("filterBar").addEventListener("click", (e) => {
-  const btn = e.target.closest(".pill");
-  if (!btn) return;
-  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-  btn.classList.add("active");
-  activeFilter = btn.dataset.filter;
-  renderFindings();
-});
-document.getElementById("searchBox").addEventListener("input", renderFindings);
+document.getElementById("q").addEventListener("input", render);
 document.getElementById("themeBtn").addEventListener("click", () => {
-  const root = document.documentElement;
-  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
 });
-
-document.getElementById("prevBody").innerHTML = DATA.exp3.curve.map(r => `
-  <tr>
-    <td>${r.prevalence_pct.toFixed(2)}%</td>
-    <td>${r.ppv_at_upper_bound_pct.toFixed(1)}%</td>
-    <td>${r.auto_block_supported ? '<span class="tag tag-vis">SUPPORTED</span>' : '<span class="tag tag-nz">UNSUPPORTED</span>'}</td>
-    <td>${r.required_clean_samples.toLocaleString()}</td>
-  </tr>
-`).join("");
-
-document.getElementById("cutoffBody").innerHTML = DATA.exp4.sweep.map(r => `
-  <tr>
-    <td>${r.cutoff_grace_minutes} min</td>
-    <td>${r.cross_cutoff_caught} / ${r.cross_cutoff_total}</td>
-    <td>${r.false_positives}</td>
-    <td>${r.false_negatives}</td>
-  </tr>
-`).join("");
-
-renderFindings();
+render();
 </script>
 </body>
 </html>
